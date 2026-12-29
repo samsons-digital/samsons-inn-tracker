@@ -1230,7 +1230,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // ══════════════════════════════════════════════════════════
 let GATE_PIN = '', GATE_BUSY = false, PORTAL_LOADED = false;
 function buildGate() {
-  let dots = ''; for (let i = 0; i < 4; i++) dots += '<div class="g-dot" id="gd' + i + '"></div>';
+  let dots = ''; for (let i = 0; i < 6; i++) dots += '<div class="g-dot" id="gd' + i + '"></div>';
   document.getElementById('gDots').innerHTML = dots;
   const keys = ['1','2','3','4','5','6','7','8','9','CLR','0','DEL'];
   document.getElementById('gPad').innerHTML = keys.map(k => '<button class="g-key' + (k.length > 1 ? ' sm' : '') + '" data-k="' + k + '">' + (k === 'DEL' ? '&#9003;' : k) + '</button>').join('');
@@ -1240,13 +1240,13 @@ function buildGate() {
     if (/^[0-9]$/.test(e.key)) gateKey(e.key); else if (e.key === 'Backspace') gateKey('DEL');
   });
 }
-function gateDots() { for (let i = 0; i < 4; i++) document.getElementById('gd' + i).className = 'g-dot' + (i < GATE_PIN.length ? ' on' : ''); }
+function gateDots() { for (let i = 0; i < 6; i++) document.getElementById('gd' + i).className = 'g-dot' + (i < GATE_PIN.length ? ' on' : ''); }
 function gateMsg(t, busy) { const m = document.getElementById('gMsg'); m.textContent = t || ''; m.className = 'g-msg' + (busy ? ' busy' : ''); }
 function gateKey(k) {
   if (GATE_BUSY) return;
-  if (k === 'CLR') GATE_PIN = ''; else if (k === 'DEL') GATE_PIN = GATE_PIN.slice(0, -1); else if (GATE_PIN.length < 4) GATE_PIN += k;
+  if (k === 'CLR') GATE_PIN = ''; else if (k === 'DEL') GATE_PIN = GATE_PIN.slice(0, -1); else if (GATE_PIN.length < 6) GATE_PIN += k;
   gateDots(); gateMsg('');
-  if (GATE_PIN.length === 4) gateUnlock();
+  if (GATE_PIN.length === 6) gateUnlock();
 }
 async function gateUnlock() {
   GATE_BUSY = true; gateMsg('Checking PIN...', true);
