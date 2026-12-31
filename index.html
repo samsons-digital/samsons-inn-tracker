@@ -920,6 +920,7 @@ body.locked .header, body.locked .tab-bar, body.locked main, body.locked .page, 
           <input type="date" id="submitDate">
         </div>
       </div>
+      <div id="nightHint" style="padding:10px 16px;font-size:0.85rem;line-height:1.45;border-bottom:1px solid #e5e7eb"></div>
       <div id="roomGrid" class="room-grid">
         <div class="loading-msg"><div class="spinner"></div>Loading rooms…</div>
       </div>
@@ -1187,7 +1188,7 @@ let DASHBOARD_DATA = null;
 document.addEventListener('DOMContentLoaded', () => {
   setDateFields();
   setupNavTabs();
-  document.getElementById('submitDate').addEventListener('change', () => buildRoomGrid());
+  document.getElementById('submitDate').addEventListener('change', () => { buildRoomGrid(); showNight(); });
   openPortal();
 });
 
@@ -1206,11 +1207,25 @@ async function openPortal() {
 function setDateFields() {
   const today = todayISO();
   document.getElementById('headerDate').textContent = formatDisplayDate(today);
-  document.getElementById('submitDate').value = today;
+  document.getElementById('submitDate').value = nightISO();
+  showNight();
   const mo = today.substring(0, 7);
   document.getElementById('summaryMonth').value = mo;
 }
 
+// A night runs until 12:00 noon the next day, Pakistan time: at 2 AM on the 31st it is still the night of the 30th.
+function nightISO() { return new Date(Date.now() + 5 * 3600000 - 12 * 3600000).toISOString().slice(0, 10); }
+function nextDayISO(iso) { return new Date(Date.parse(iso + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10); }
+function showNight() {
+  const el = document.getElementById('nightHint'), iso = document.getElementById('submitDate').value;
+  if (!el) return;
+  if (!iso) { el.textContent = 'Please choose the date of the night.'; el.style.color = '#b91c1c'; return; }
+  const early = iso > nightISO();
+  el.style.color = early ? '#b91c1c' : '#374151';
+  el.innerHTML = early
+    ? '<b>The night of ' + formatDisplayDate(iso) + ' has not started yet.</b> Until 12:00 noon it is still the night of ' + formatDisplayDate(nightISO()) + '. Please check the date.'
+    : '<b>Night of ' + formatDisplayDate(iso) + '.</b> Send it by 12:00 noon on ' + formatDisplayDate(nextDayISO(iso)) + '. A guest who arrives after midnight, for example at 2 AM, belongs to this night.';
+}
 function todayISO() {
   const d = new Date();
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
